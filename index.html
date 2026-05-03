@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOLHA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Montserrat:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fafafa;
+  --sidebar-bg: #f0f0f0;
+  --surface: #ffffff;
+  --border: #e0e0e0;
+  --border2: #d0d0d0;
+  --text: #111111;
+  --text2: #555555;
+  --text3: #999999;
+  --accent: #111111;
+  --accent-light: rgba(0,0,0,0.06);
+  --danger: #cc2222;
+
+  /* highlights */
+  --hl-yellow: #fff176;
+  --hl-green: #c8f5c8;
+  --hl-blue: #c2e0ff;
+  --hl-pink: #ffd6e7;
+  --hl-orange: #ffe0b2;
+
+  --sidebar-w: 240px;
+  --radius: 8px;
+  --transition: 0.15s ease;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  display: flex;
+  height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 20px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.app-name {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.app-sub {
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.sidebar-search {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.search-input {
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--transition);
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--text); }
+
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 3px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* Folders */
+.folder-section { margin-bottom: 4px; }
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  cursor: pointer;
+  gap: 6px;
+  border-radius: 6px;
+  margin: 0 6px;
+  transition: background var(--transition);
+  user-select: none;
+}
+.folder-row:hover { background: var(--accent-light); }
+.folder-row.active { background: var(--text); color: #fff; }
+.folder-row.active .folder-icon,
+.folder-row.active .folder-name,
+.folder-row.active .folder-count { color: #fff; }
+
+.folder-icon { font-size: 12px; flex-shrink: 0; color: var(--text3); }
+.folder-name { flex: 1; font-size: 12px; font-weight: 400; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folder-count { font-size: 10px; color: var(--text3); background: var(--border); padding: 1px 6px; border-radius: 10px; flex-shrink: 0; }
+.folder-row.active .folder-count { background: rgba(255,255,255,0.2); }
+
+.folder-toggle { font-size: 9px; color: var(--text3); flex-shrink: 0; transition: transform var(--transition); }
+.folder-toggle.open { transform: rotate(90deg); }
+
+.folder-actions {
+  opacity: 0;
+  display: flex;
+  gap: 2px;
+  transition: opacity var(--transition);
+}
+.folder-row:hover .folder-actions { opacity: 1; }
+.folder-row.active .folder-actions { opacity: 1; }
+
+.icon-btn {
+  width: 18px; height: 18px;
+  border: none; background: transparent;
+  color: inherit; cursor: pointer;
+  font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 3px;
+  opacity: 0.6;
+  transition: opacity var(--transition);
+}
+.icon-btn:hover { opacity: 1; }
+
+/* Notes list inside folder */
+.notes-in-folder {
+  padding-left: 28px;
+  display: none;
+}
+.notes-in-folder.open { display: block; }
+
+.note-row {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px 5px 4px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 1px 6px 1px 0;
+  gap: 6px;
+  transition: background var(--transition);
+}
+.note-row:hover { background: var(--accent-light); }
+.note-row.active { background: var(--text); }
+.note-row.active .note-row-title,
+.note-row.active .note-row-date { color: #fff; }
+
+.note-row-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+.note-row.active .note-row-dot { background: #fff; }
+
+.note-row-info { flex: 1; min-width: 0; }
+.note-row-title { font-size: 11px; font-weight: 400; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-row-date { font-size: 9px; color: var(--text3); margin-top: 1px; }
+
+/* Sidebar footer */
+.sidebar-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.sidebar-btn {
+  flex: 1;
+  padding: 7px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text2);
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--transition);
+}
+.sidebar-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+.sidebar-btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
+.sidebar-btn.primary:hover { background: #333; }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.toolbar-divider { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+
+.tool-btn {
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.tool-btn:hover { background: var(--accent-light); color: var(--text); }
+.tool-btn.active { background: var(--text); color: #fff; }
+
+.tool-btn.hl { font-weight: 600; font-size: 12px; }
+.tool-btn.hl-yellow { background: var(--hl-yellow); color: #333; border-color: transparent; }
+.tool-btn.hl-green  { background: var(--hl-green);  color: #1a4d1a; border-color: transparent; }
+.tool-btn.hl-blue   { background: var(--hl-blue);   color: #0a2d5e; border-color: transparent; }
+.tool-btn.hl-pink   { background: var(--hl-pink);   color: #5e0a2d; border-color: transparent; }
+.tool-btn.hl-orange { background: var(--hl-orange); color: #4d2000; border-color: transparent; }
+.tool-btn.hl-clear  { border-color: var(--border2); }
+
+.tool-btn.hl:hover { opacity: 0.8; }
+
+.toolbar-right { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+
+.note-title-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  padding: 4px 8px;
+  min-width: 0;
+}
+.note-title-input::placeholder { color: var(--text3); }
+
+/* Editor area */
+.editor-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 60px;
+  display: flex;
+  flex-direction: column;
+}
+.editor-wrap::-webkit-scrollbar { width: 4px; }
+.editor-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.editor {
+  flex: 1;
+  outline: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--text);
+  caret-color: var(--text);
+  min-height: 100%;
+  word-break: break-word;
+}
+
+.editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text3);
+  pointer-events: none;
+  font-style: italic;
+}
+
+/* Highlight marks */
+.editor mark {
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.editor mark.hl-yellow { background: var(--hl-yellow); color: inherit; }
+.editor mark.hl-green  { background: var(--hl-green);  color: inherit; }
+.editor mark.hl-blue   { background: var(--hl-blue);   color: inherit; }
+.editor mark.hl-pink   { background: var(--hl-pink);   color: inherit; }
+.editor mark.hl-orange { background: var(--hl-orange); color: inherit; }
+
+/* Status bar */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+.status-item {
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.04em;
+}
+.status-saved { color: var(--text3); }
+.status-saving { color: #888; }
+
+/* Empty state */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text3);
+  padding: 40px;
+}
+.empty-state .big { font-family: 'Poppins', sans-serif; font-size: 64px; font-weight: 600; letter-spacing: -0.04em; color: var(--border); line-height: 1; }
+.empty-state p { font-size: 12px; text-align: center; line-height: 1.7; max-width: 220px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  width: 360px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  overflow: hidden;
+}
+.modal-header {
+  padding: 16px 20px 0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-title { font-weight: 600; font-size: 14px; }
+.modal-close { background: none; border: none; font-size: 16px; cursor: pointer; color: var(--text3); padding: 2px 6px; border-radius: 4px; }
+.modal-close:hover { color: var(--text); background: var(--accent-light); }
+.modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.modal-footer { padding: 0 20px 16px; display: flex; justify-content: flex-end; gap: 8px; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); }
+.input {
+  padding: 8px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  transition: border-color var(--transition);
+}
+.input:focus { border-color: var(--text); }
+
+.btn {
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--bg);
+  color: var(--text2);
+  transition: all var(--transition);
+}
+.btn:hover { background: var(--accent-light); color: var(--text); }
+.btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
+.btn.primary:hover { background: #333; }
+.btn.danger { color: var(--danger); border-color: rgba(204,34,34,0.2); }
+.btn.danger:hover { background: rgba(204,34,34,0.06); }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--text);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  z-index: 9999;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Inline folder rename */
+.folder-name-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--text3);
+  outline: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  color: var(--text2);
+  width: 100%;
+  padding: 0;
+}
+
+/* Scrollbar */
+.sidebar-scroll::-webkit-scrollbar { width: 3px; }
+
+/* ── NOTE EDITOR MODAL ── */
+.note-modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(4px);
+}
+.note-modal-overlay.open { display: flex; }
+
+.note-modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  width: 720px;
+  max-width: 100%;
+  height: 82vh;
+  max-height: 700px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: noteModalIn 0.2s cubic-bezier(0.34,1.3,0.64,1);
+}
+
+@keyframes noteModalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.note-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.note-modal-title-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+}
+.note-modal-title-input::placeholder { color: var(--text3); font-weight: 400; }
+
+.note-modal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.note-modal-editor-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 40px;
+}
+.note-modal-editor-wrap::-webkit-scrollbar { width: 4px; }
+.note-modal-editor-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.note-modal-editor {
+  outline: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--text);
+  caret-color: var(--text);
+  min-height: 100%;
+  word-break: break-word;
+}
+.note-modal-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text3);
+  pointer-events: none;
+  font-style: italic;
+}
+.note-modal-editor mark { border-radius: 2px; padding: 0 1px; }
+.note-modal-editor mark.hl-yellow { background: var(--hl-yellow); color: inherit; }
+.note-modal-editor mark.hl-green  { background: var(--hl-green);  color: inherit; }
+.note-modal-editor mark.hl-blue   { background: var(--hl-blue);   color: inherit; }
+.note-modal-editor mark.hl-pink   { background: var(--hl-pink);   color: inherit; }
+.note-modal-editor mark.hl-orange { background: var(--hl-orange); color: inherit; }
+
+.note-modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+.note-modal-status { font-size: 10px; color: var(--text3); font-family: 'Poppins', sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="app-name">Folha</div>
+    <div class="app-sub">bloco de notas</div>
+  </div>
+
+  <div class="sidebar-search">
+    <input class="search-input" id="searchInput" placeholder="Buscar notas..." oninput="handleSearch(this.value)" />
+  </div>
+
+  <div class="sidebar-scroll" id="sidebarScroll"></div>
+
+  <div class="sidebar-footer">
+    <button class="sidebar-btn" onclick="openFolderModal(null)">+ Pasta</button>
+    <button class="sidebar-btn primary" onclick="newNote()">+ Nota</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="empty-state" id="emptyState">
+    <div class="big">✦</div>
+    <p>Selecione uma nota ou crie uma nova para começar.</p>
+  </div>
+
+  <div id="editorArea" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <input class="note-title-input" id="noteTitleInput" placeholder="Título da nota" oninput="onTitleChange()" />
+      <div class="toolbar-divider"></div>
+      <button class="tool-btn" onclick="execCmd('bold')" title="Negrito"><b>B</b></button>
+      <button class="tool-btn" onclick="execCmd('italic')" title="Itálico"><i>I</i></button>
+      <button class="tool-btn" onclick="execCmd('underline')" title="Sublinhado"><u>U</u></button>
+      <div class="toolbar-divider"></div>
+      <button class="tool-btn hl hl-yellow" onclick="applyHighlight('hl-yellow')" title="Destaque amarelo">A</button>
+      <button class="tool-btn hl hl-green"  onclick="applyHighlight('hl-green')"  title="Destaque verde">A</button>
+      <button class="tool-btn hl hl-blue"   onclick="applyHighlight('hl-blue')"   title="Destaque azul">A</button>
+      <button class="tool-btn hl hl-pink"   onclick="applyHighlight('hl-pink')"   title="Destaque rosa">A</button>
+      <button class="tool-btn hl hl-orange" onclick="applyHighlight('hl-orange')" title="Destaque laranja">A</button>
+      <button class="tool-btn hl-clear" onclick="removeHighlight()" title="Remover destaque" style="font-size:11px">✕HL</button>
+      <div class="toolbar-right">
+        <button class="tool-btn" onclick="moveNoteModal()" title="Mover para pasta">📁 Mover</button>
+        <button class="tool-btn" onclick="deleteCurrentNote()" title="Excluir nota" style="color:var(--danger)">🗑</button>
+      </div>
+    </div>
+
+    <!-- Editor -->
+    <div class="editor-wrap">
+      <div
+        class="editor"
+        id="editor"
+        contenteditable="true"
+        data-placeholder="Escreva aqui..."
+        oninput="onEditorChange()"
+        onkeydown="handleEditorKey(event)"
+      ></div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="statusbar">
+      <span class="status-item" id="statusWords">0 palavras</span>
+      <span class="status-item" id="statusChars">0 caracteres</span>
+      <span class="status-item" id="statusFolder">—</span>
+      <span class="status-item" id="statusSaved" style="margin-left:auto">Salvo</span>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ── NOTE EDITOR MODAL ── -->
+<div class="note-modal-overlay" id="noteModal">
+  <div class="note-modal">
+    <div class="note-modal-header">
+      <input class="note-modal-title-input" id="nmTitleInput" placeholder="Título da nota" oninput="onNMTitleChange()" />
+      <button class="tool-btn" onclick="shareCurrentNote()" title="Compartilhar como .txt">↗ Compartilhar</button>
+      <button class="tool-btn" onclick="moveNoteModalFromNM()" title="Mover para pasta">📁</button>
+      <button class="tool-btn" onclick="deleteFromNM()" title="Excluir" style="color:var(--danger)">🗑</button>
+      <div style="width:1px;height:18px;background:var(--border);margin:0 4px"></div>
+      <button class="modal-close" onclick="closeNoteModal()" title="Fechar">✕</button>
+    </div>
+    <div class="note-modal-toolbar">
+      <button class="tool-btn" onclick="nmExecCmd('bold')"><b>B</b></button>
+      <button class="tool-btn" onclick="nmExecCmd('italic')"><i>I</i></button>
+      <button class="tool-btn" onclick="nmExecCmd('underline')"><u>U</u></button>
+      <div style="width:1px;height:18px;background:var(--border);margin:0 4px"></div>
+      <button class="tool-btn hl hl-yellow" onclick="nmApplyHighlight('hl-yellow')" title="Amarelo">A</button>
+      <button class="tool-btn hl hl-green"  onclick="nmApplyHighlight('hl-green')"  title="Verde">A</button>
+      <button class="tool-btn hl hl-blue"   onclick="nmApplyHighlight('hl-blue')"   title="Azul">A</button>
+      <button class="tool-btn hl hl-pink"   onclick="nmApplyHighlight('hl-pink')"   title="Rosa">A</button>
+      <button class="tool-btn hl hl-orange" onclick="nmApplyHighlight('hl-orange')" title="Laranja">A</button>
+      <button class="tool-btn hl-clear" onclick="nmRemoveHighlight()" style="font-size:11px">✕HL</button>
+    </div>
+    <div class="note-modal-editor-wrap">
+      <div
+        class="note-modal-editor"
+        id="nmEditor"
+        contenteditable="true"
+        data-placeholder="Escreva aqui..."
+        oninput="onNMEditorChange()"
+        onkeydown="handleNMKey(event)"
+      ></div>
+    </div>
+    <div class="note-modal-footer">
+      <span class="note-modal-status" id="nmStatusWords">0 palavras</span>
+      <span class="note-modal-status" style="margin:0 4px">·</span>
+      <span class="note-modal-status" id="nmStatusFolder">—</span>
+      <span class="note-modal-status" id="nmStatusSaved" style="margin-left:auto">Salvo</span>
+    </div>
+  </div>
+</div>
+
+<!-- Folder modal -->
+<div class="modal-overlay" id="folderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="folderModalTitle">Nova pasta</div>
+      <button class="modal-close" onclick="closeFolderModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Nome da pasta</label>
+        <input class="input" id="folderNameInput" placeholder="Ex: Clientes, Pessoal..." />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn danger" id="deleteFolderBtn" onclick="deleteFolder()" style="display:none;margin-right:auto">Excluir</button>
+      <button class="btn" onclick="closeFolderModal()">Cancelar</button>
+      <button class="btn primary" onclick="saveFolder()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Move note modal -->
+<div class="modal-overlay" id="moveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Mover nota</div>
+      <button class="modal-close" onclick="closeMoveModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Selecionar pasta</label>
+        <select class="input" id="moveFolderSelect" style="cursor:pointer"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeMoveModal()">Cancelar</button>
+      <button class="btn primary" onclick="confirmMove()">Mover</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let state = {
+  folders: [],
+  notes: [],
+  activeNoteId: null,
+};
+
+const DEFAULT_FOLDER_ID = 'default';
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function loadState() {
+  const raw = localStorage.getItem('folha_v1');
+  if (raw) {
+    try { state = JSON.parse(raw); } catch(e) {}
+  }
+  // Ensure default folder
+  if (!state.folders.find(f => f.id === DEFAULT_FOLDER_ID)) {
+    state.folders.unshift({ id: DEFAULT_FOLDER_ID, name: 'Notas', open: true });
+  }
+  if (!state.folders.length) {
+    state.folders = [{ id: DEFAULT_FOLDER_ID, name: 'Notas', open: true }];
+  }
+}
+
+function saveState() {
+  localStorage.setItem('folha_v1', JSON.stringify(state));
+}
+
+// ══════════════════════════════════
+// RENDER SIDEBAR
+// ══════════════════════════════════
+function renderSidebar(filter = '') {
+  const scroll = document.getElementById('sidebarScroll');
+  scroll.innerHTML = '';
+
+  const query = filter.toLowerCase().trim();
+
+  state.folders.forEach(folder => {
+    const notesInFolder = state.notes.filter(n =>
+      n.folderId === folder.id &&
+      (!query || n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query))
+    );
+
+    if (query && !notesInFolder.length) return;
+
+    const section = document.createElement('div');
+    section.className = 'folder-section';
+
+    // Folder row
+    const row = document.createElement('div');
+    row.className = 'folder-row' + (state.activeNoteId && notesInFolder.find(n => n.id === state.activeNoteId) ? ' active' : '');
+    row.dataset.folderId = folder.id;
+
+    const toggle = document.createElement('span');
+    toggle.className = 'folder-toggle' + (folder.open ? ' open' : '');
+    toggle.textContent = '▶';
+
+    const icon = document.createElement('span');
+    icon.className = 'folder-icon';
+    icon.textContent = folder.id === DEFAULT_FOLDER_ID ? '◉' : '◎';
+
+    const name = document.createElement('span');
+    name.className = 'folder-name';
+    name.textContent = folder.name;
+
+    const count = document.createElement('span');
+    count.className = 'folder-count';
+    count.textContent = notesInFolder.length;
+
+    const actions = document.createElement('div');
+    actions.className = 'folder-actions';
+
+    if (folder.id !== DEFAULT_FOLDER_ID) {
+      const editBtn = document.createElement('button');
+      editBtn.className = 'icon-btn';
+      editBtn.title = 'Renomear';
+      editBtn.textContent = '✎';
+      editBtn.onclick = e => { e.stopPropagation(); openFolderModal(folder); };
+      actions.appendChild(editBtn);
+    }
+
+    row.appendChild(toggle);
+    row.appendChild(icon);
+    row.appendChild(name);
+    row.appendChild(count);
+    row.appendChild(actions);
+
+    row.onclick = () => {
+      folder.open = !folder.open;
+      saveState();
+      renderSidebar(document.getElementById('searchInput').value);
+    };
+
+    section.appendChild(row);
+
+    // Notes list
+    const notesList = document.createElement('div');
+    notesList.className = 'notes-in-folder' + (folder.open || query ? ' open' : '');
+
+    notesInFolder.sort((a,b) => b.updatedAt - a.updatedAt).forEach(note => {
+      const nRow = document.createElement('div');
+      nRow.className = 'note-row' + (note.id === state.activeNoteId ? ' active' : '');
+      nRow.dataset.noteId = note.id;
+
+      const dot = document.createElement('div');
+      dot.className = 'note-row-dot';
+
+      const info = document.createElement('div');
+      info.className = 'note-row-info';
+
+      const title = document.createElement('div');
+      title.className = 'note-row-title';
+      title.textContent = note.title || 'Sem título';
+
+      const date = document.createElement('div');
+      date.className = 'note-row-date';
+      date.textContent = formatDate(note.updatedAt);
+
+      info.appendChild(title);
+      info.appendChild(date);
+      nRow.appendChild(dot);
+      nRow.appendChild(info);
+
+      nRow.onclick = () => openNote(note.id);
+      notesList.appendChild(nRow);
+    });
+
+    section.appendChild(notesList);
+    scroll.appendChild(section);
+  });
+}
+
+// ══════════════════════════════════
+// NOTES
+// ══════════════════════════════════
+let saveTimer = null;
+
+function newNote() {
+  const folderId = state.folders[0]?.id || DEFAULT_FOLDER_ID;
+  const note = {
+    id: uid(),
+    title: '',
+    content: '',
+    folderId,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  state.notes.unshift(note);
+  state.activeNoteId = note.id;
+  saveState();
+  renderSidebar();
+  openNoteModal(note);
+}
+
+function openNote(id) {
+  const note = state.notes.find(n => n.id === id);
+  if (!note) return;
+  state.activeNoteId = id;
+  renderSidebar(document.getElementById('searchInput').value);
+  openNoteModal(note);
+}
+
+// ══════════════════════════════════
+// NOTE EDITOR MODAL
+// ══════════════════════════════════
+let nmSaveTimer = null;
+
+function openNoteModal(note) {
+  document.getElementById('nmTitleInput').value = note.title;
+  document.getElementById('nmEditor').innerHTML = note.content;
+  updateNMStatus(note);
+  document.getElementById('noteModal').classList.add('open');
+  setTimeout(() => {
+    if (!note.title) document.getElementById('nmTitleInput').focus();
+    else document.getElementById('nmEditor').focus();
+  }, 50);
+}
+
+function closeNoteModal() {
+  document.getElementById('noteModal').classList.remove('open');
+  // Sync back to main editor if open
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (note) {
+    loadNoteToEditor(note);
+    renderSidebar(document.getElementById('searchInput').value);
+  }
+}
+
+function onNMTitleChange() {
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!note) return;
+  note.title = document.getElementById('nmTitleInput').value;
+  note.updatedAt = Date.now();
+  nmScheduleSave();
+}
+
+function onNMEditorChange() {
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!note) return;
+  note.content = document.getElementById('nmEditor').innerHTML;
+  note.updatedAt = Date.now();
+  updateNMStatus(note);
+  nmScheduleSave();
+}
+
+function nmScheduleSave() {
+  document.getElementById('nmStatusSaved').textContent = 'Salvando...';
+  clearTimeout(nmSaveTimer);
+  nmSaveTimer = setTimeout(() => {
+    saveState();
+    document.getElementById('nmStatusSaved').textContent = 'Salvo';
+  }, 600);
+}
+
+function updateNMStatus(note) {
+  const text = document.getElementById('nmEditor').innerText || '';
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.getElementById('nmStatusWords').textContent = `${words} ${words === 1 ? 'palavra' : 'palavras'}`;
+  const folder = state.folders.find(f => f.id === note.folderId);
+  document.getElementById('nmStatusFolder').textContent = folder ? folder.name : '—';
+}
+
+function nmExecCmd(cmd) {
+  document.getElementById('nmEditor').focus();
+  document.execCommand(cmd, false, null);
+}
+
+function nmApplyHighlight(cls) {
+  const editor = document.getElementById('nmEditor');
+  editor.focus();
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
+  nmRemoveHighlight();
+  const mark = document.createElement('mark');
+  mark.className = cls;
+  try { range.surroundContents(mark); }
+  catch(e) { const frag = range.extractContents(); mark.appendChild(frag); range.insertNode(mark); }
+  sel.removeAllRanges();
+  onNMEditorChange();
+}
+
+function nmRemoveHighlight() {
+  const editor = document.getElementById('nmEditor');
+  editor.focus();
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
+  editor.querySelectorAll('mark').forEach(mark => {
+    if (range.intersectsNode(mark)) {
+      const p = mark.parentNode;
+      while (mark.firstChild) p.insertBefore(mark.firstChild, mark);
+      p.removeChild(mark);
+    }
+  });
+  onNMEditorChange();
+}
+
+function handleNMKey(e) {
+  if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+}
+
+function deleteFromNM() {
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!confirm(`Excluir "${note?.title || 'esta nota'}"?`)) return;
+  state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
+  state.activeNoteId = null;
+  saveState();
+  document.getElementById('noteModal').classList.remove('open');
+  document.getElementById('emptyState').style.display = 'flex';
+  document.getElementById('editorArea').style.display = 'none';
+  renderSidebar();
+  toast('Nota excluída');
+}
+
+function moveNoteModalFromNM() {
+  // populate and open move modal while keeping note modal open
+  const sel = document.getElementById('moveFolderSelect');
+  sel.innerHTML = '';
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  state.folders.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.id;
+    opt.textContent = f.name;
+    if (note && note.folderId === f.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  document.getElementById('moveModal').classList.add('open');
+}
+
+// ══════════════════════════════════
+// SHARE AS .TXT
+// ══════════════════════════════════
+function shareCurrentNote() {
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!note) return;
+
+  // Convert HTML content to clean plain text
+  const tmp = document.createElement('div');
+  tmp.innerHTML = note.content;
+
+  // Replace <br> with newlines
+  tmp.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+  // Replace block elements with newlines
+  tmp.querySelectorAll('p, div, h1, h2, h3, li').forEach(el => {
+    el.insertAdjacentText('afterend', '\n');
+  });
+
+  const plainText = tmp.innerText || tmp.textContent || '';
+  const title = note.title || 'nota-sem-titulo';
+  const date = new Date(note.updatedAt).toLocaleDateString('pt-BR');
+
+  const output = [
+    title.toUpperCase(),
+    '─'.repeat(Math.min(title.length, 48)),
+    `Última edição: ${date}`,
+    '',
+    plainText.trim(),
+    '',
+    '─'.repeat(24),
+    'Exportado via FOLHA',
+  ].join('\n');
+
+  const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${title.toLowerCase().replace(/\s+/g, '-')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Nota exportada como .txt');
+}
+
+
+function loadNoteToEditor(note) {
+  document.getElementById('emptyState').style.display = 'none';
+  const area = document.getElementById('editorArea');
+  area.style.display = 'flex';
+
+  document.getElementById('noteTitleInput').value = note.title;
+  document.getElementById('editor').innerHTML = note.content;
+  updateStatusBar(note);
+}
+
+function onTitleChange() {
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!note) return;
+  note.title = document.getElementById('noteTitleInput').value;
+  note.updatedAt = Date.now();
+  scheduleSave();
+}
+
+function onEditorChange() {
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!note) return;
+  note.content = document.getElementById('editor').innerHTML;
+  note.updatedAt = Date.now();
+  updateStatusBar(note);
+  scheduleSave();
+}
+
+function scheduleSave() {
+  document.getElementById('statusSaved').textContent = 'Salvando...';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveState();
+    renderSidebar(document.getElementById('searchInput').value);
+    document.getElementById('statusSaved').textContent = 'Salvo';
+  }, 600);
+}
+
+function updateStatusBar(note) {
+  const text = document.getElementById('editor').innerText || '';
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  document.getElementById('statusWords').textContent = `${words} ${words === 1 ? 'palavra' : 'palavras'}`;
+  document.getElementById('statusChars').textContent = `${chars} caracteres`;
+  const folder = state.folders.find(f => f.id === note.folderId);
+  document.getElementById('statusFolder').textContent = folder ? folder.name : '—';
+}
+
+function deleteCurrentNote() {
+  if (!state.activeNoteId) return;
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!confirm(`Excluir "${note?.title || 'esta nota'}"?`)) return;
+  state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
+  state.activeNoteId = null;
+  saveState();
+  document.getElementById('emptyState').style.display = 'flex';
+  document.getElementById('editorArea').style.display = 'none';
+  renderSidebar();
+  toast('Nota excluída');
+}
+
+// ══════════════════════════════════
+// FORMATTING
+// ══════════════════════════════════
+function execCmd(cmd) {
+  document.getElementById('editor').focus();
+  document.execCommand(cmd, false, null);
+}
+
+function applyHighlight(cls) {
+  const editor = document.getElementById('editor');
+  editor.focus();
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+
+  const range = sel.getRangeAt(0);
+  // Remove existing marks in selection first
+  removeHighlight();
+
+  const mark = document.createElement('mark');
+  mark.className = cls;
+  try {
+    range.surroundContents(mark);
+  } catch(e) {
+    // Partial selection across elements
+    const frag = range.extractContents();
+    mark.appendChild(frag);
+    range.insertNode(mark);
+  }
+  sel.removeAllRanges();
+  onEditorChange();
+}
+
+function removeHighlight() {
+  const editor = document.getElementById('editor');
+  editor.focus();
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+
+  const range = sel.getRangeAt(0);
+  const marks = editor.querySelectorAll('mark');
+  marks.forEach(mark => {
+    if (range.intersectsNode(mark)) {
+      const parent = mark.parentNode;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+    }
+  });
+  onEditorChange();
+}
+
+function handleEditorKey(e) {
+  // Tab = 2 spaces
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    document.execCommand('insertText', false, '  ');
+  }
+}
+
+// ══════════════════════════════════
+// FOLDERS
+// ══════════════════════════════════
+let _editFolderId = null;
+
+function openFolderModal(folder) {
+  _editFolderId = folder ? folder.id : null;
+  document.getElementById('folderModalTitle').textContent = folder ? 'Renomear pasta' : 'Nova pasta';
+  document.getElementById('folderNameInput').value = folder ? folder.name : '';
+  document.getElementById('deleteFolderBtn').style.display = folder ? '' : 'none';
+  document.getElementById('folderModal').classList.add('open');
+  setTimeout(() => document.getElementById('folderNameInput').focus(), 50);
+}
+
+function closeFolderModal() {
+  document.getElementById('folderModal').classList.remove('open');
+}
+
+function saveFolder() {
+  const name = document.getElementById('folderNameInput').value.trim();
+  if (!name) { toast('Digite um nome'); return; }
+
+  if (_editFolderId) {
+    const folder = state.folders.find(f => f.id === _editFolderId);
+    if (folder) folder.name = name;
+  } else {
+    state.folders.push({ id: uid(), name, open: true });
+  }
+  saveState();
+  renderSidebar();
+  closeFolderModal();
+  toast(_editFolderId ? 'Pasta renomeada' : 'Pasta criada');
+}
+
+function deleteFolder() {
+  if (!_editFolderId || _editFolderId === DEFAULT_FOLDER_ID) return;
+  const folder = state.folders.find(f => f.id === _editFolderId);
+  const count = state.notes.filter(n => n.folderId === _editFolderId).length;
+  if (!confirm(`Excluir pasta "${folder?.name}"? ${count} nota(s) serão movidas para Notas.`)) return;
+
+  // Move notes to default
+  state.notes.forEach(n => { if (n.folderId === _editFolderId) n.folderId = DEFAULT_FOLDER_ID; });
+  state.folders = state.folders.filter(f => f.id !== _editFolderId);
+  saveState();
+  renderSidebar();
+  closeFolderModal();
+  toast('Pasta excluída');
+}
+
+// ══════════════════════════════════
+// MOVE NOTE
+// ══════════════════════════════════
+function moveNoteModal() {
+  const sel = document.getElementById('moveFolderSelect');
+  sel.innerHTML = '';
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  state.folders.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f.id;
+    opt.textContent = f.name;
+    if (note && note.folderId === f.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  document.getElementById('moveModal').classList.add('open');
+}
+
+function closeMoveModal() {
+  document.getElementById('moveModal').classList.remove('open');
+}
+
+function confirmMove() {
+  const folderId = document.getElementById('moveFolderSelect').value;
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (!note) return;
+  note.folderId = folderId;
+  note.updatedAt = Date.now();
+  saveState();
+  renderSidebar();
+  updateStatusBar(note);
+  closeMoveModal();
+  toast('Nota movida');
+}
+
+// ══════════════════════════════════
+// SEARCH
+// ══════════════════════════════════
+function handleSearch(val) {
+  renderSidebar(val);
+}
+
+// ══════════════════════════════════
+// UTILS
+// ══════════════════════════════════
+function formatDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 60000) return 'agora';
+  if (diff < 3600000) return `${Math.floor(diff/60000)}min`;
+  if (diff < 86400000) return `${Math.floor(diff/3600000)}h`;
+  if (diff < 604800000) return `${Math.floor(diff/86400000)}d`;
+  return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'short' });
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// Modal close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    // Close note modal first, then others
+    const nm = document.getElementById('noteModal');
+    if (nm.classList.contains('open')) { closeNoteModal(); return; }
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+  // Ctrl+S — force save
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    saveState();
+    renderSidebar();
+    document.getElementById('statusSaved') && (document.getElementById('statusSaved').textContent = 'Salvo');
+    document.getElementById('nmStatusSaved') && (document.getElementById('nmStatusSaved').textContent = 'Salvo');
+    toast('Salvo');
+  }
+  // Ctrl+N — new note
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+    e.preventDefault();
+    newNote();
+  }
+});
+
+// ══════════════════════════════════
+// BOOT
+// ══════════════════════════════════
+loadState();
+renderSidebar();
+
+// Open last note
+if (state.activeNoteId) {
+  const note = state.notes.find(n => n.id === state.activeNoteId);
+  if (note) loadNoteToEditor(note);
+  // Don't auto-open modal on load — let user click to edit
+}
+</script>
+</body>
+</html>
